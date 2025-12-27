@@ -5,7 +5,7 @@ import 'package:islami_app/models/sura_model.dart';
 import 'package:islami_app/screens/home/widgets/sura_item.dart';
 
 import '../widgets/recently_item.dart';
-
+//create quran tab
 class QuranTab extends StatelessWidget {
   QuranTab({super.key});
   List<String> arabicAuranSuras = [
