@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:islami_app/core/app_colors.dart';
 import 'package:islami_app/models/sura_model.dart';
 import 'package:islami_app/screens/home/widgets/sura_item.dart';
+import 'package:islami_app/screens/sura_details/sura_details_screen.dart';
 
 import '../widgets/recently_item.dart';
+
 //create quran tab
 class QuranTab extends StatelessWidget {
   QuranTab({super.key});
@@ -450,12 +452,26 @@ class QuranTab extends StatelessWidget {
                 ),
                 itemCount: arabicAuranSuras.length,
                 itemBuilder: (context, index) {
-                  return SuraItem(
-                    model: SuraModel(
-                      nameAr: arabicAuranSuras[index],
-                      nameEn: englishQuranSuras[index],
-                      versesCount: suraVersesCount[index],
-                      suraIndex: index + 1,
+                  return InkWell(
+                    onTap: () {
+                      Navigator.pushNamed(
+                        context,
+                        SuraDetailsScreen.routeName,
+                        arguments: SuraModel(
+                          nameAr: arabicAuranSuras[index],
+                          nameEn: englishQuranSuras[index],
+                          versesCount: suraVersesCount[index],
+                          suraIndex: index + 1,
+                        ),
+                      );
+                    },
+                    child: SuraItem(
+                      model: SuraModel(
+                        nameAr: arabicAuranSuras[index],
+                        nameEn: englishQuranSuras[index],
+                        versesCount: suraVersesCount[index],
+                        suraIndex: index + 1,
+                      ),
                     ),
                   );
                 },
