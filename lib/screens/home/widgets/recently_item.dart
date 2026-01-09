@@ -1,11 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:islami_app/core/app_colors.dart';
 import 'package:islami_app/models/sura_model.dart';
 
 class RecentlyItem extends StatelessWidget {
-  RecentlyItem({super.key, required this.model});
-  SuraModel model;
+  const RecentlyItem({super.key, required this.model});
+ final SuraModel model;
   @override
   Widget build(BuildContext context) {
     return Container(

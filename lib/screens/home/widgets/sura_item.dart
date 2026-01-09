@@ -1,11 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:islami_app/core/app_colors.dart';
 import 'package:islami_app/models/sura_model.dart';
 
 class SuraItem extends StatelessWidget {
-  SuraModel model;
-  SuraItem({super.key, required this.model});
+  final SuraModel model;
+  const SuraItem({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {

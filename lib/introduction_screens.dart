@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:islami_app/core/app_colors.dart';
 import 'package:islami_app/core/app_styles.dart';
+import 'package:islami_app/core/cache_helper.dart';
 
 import 'screens/home/home_screen.dart';
 
@@ -72,10 +73,12 @@ class IntroductionScreens extends StatelessWidget {
         activeSize: Size(18, 10),
         activeShape: OutlineInputBorder(borderRadius: BorderRadius.circular(10))
       ),
-      onDone: () {
+      onDone: () async {
+       await CacheHelper.saveBool(true);
         Navigator.pushNamed(context, HomeScreen.routeName);
       },
-      onSkip: () {
+      onSkip: () async {
+       await CacheHelper.saveBool(true);
         Navigator.pushNamed(context, HomeScreen.routeName);
       },
     );

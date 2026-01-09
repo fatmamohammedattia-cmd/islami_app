@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:islami_app/core/app_colors.dart';
+import 'package:islami_app/core/cache_helper.dart';
 import 'package:islami_app/models/sura_model.dart';
 import 'package:islami_app/screens/home/widgets/sura_item.dart';
 import 'package:islami_app/screens/sura_details/sura_details_screen.dart';
@@ -8,9 +8,21 @@ import 'package:islami_app/screens/sura_details/sura_details_screen.dart';
 import '../widgets/recently_item.dart';
 
 //create quran tab
-class QuranTab extends StatelessWidget {
+class QuranTab extends StatefulWidget {
   QuranTab({super.key});
-  List<String> arabicAuranSuras = [
+
+  @override
+  State<QuranTab> createState() => _QuranTabState();
+}
+
+class _QuranTabState extends State<QuranTab> {
+  @override
+  void initState() {
+    super.initState();
+    createSurasList();
+  }
+
+  final List<String> arabicAuranSuras = [
     "الفاتحه",
     "البقرة",
     "آل عمران",
@@ -126,7 +138,8 @@ class QuranTab extends StatelessWidget {
     "الفلق",
     "الناس",
   ];
-  List<String> englishQuranSuras = [
+
+  final List<String> englishQuranSuras = [
     "Al-Fatiha",
     "Al-Baqarah",
     "Aal-E-Imran",
@@ -242,7 +255,8 @@ class QuranTab extends StatelessWidget {
     "Al-Falaq",
     "An-Nas",
   ];
-  List<int> suraVersesCount = [
+
+  final List<int> suraVersesCount = [
     7, // Al-Fatiha
     286, // Al-Baqarah
     200, // Aal-E-Imran
@@ -358,9 +372,36 @@ class QuranTab extends StatelessWidget {
     5, // Al-Falaq
     6, // An-Nas
   ];
+  final List<SuraModel> allSuras = [];
+  List<SuraModel> filteredSuras = [];
+  void createSurasList() {
+    for (int i = 0; i < arabicAuranSuras.length; i++) {
+      allSuras.add(
+        SuraModel(
+          nameAr: arabicAuranSuras[i],
+          nameEn: englishQuranSuras[i],
+          versesCount: suraVersesCount[i],
+          suraIndex: i + 1,
+        ),
+      );
+    }
+  }
+
+  TextEditingController searchController = TextEditingController();
+  void filterSuras(String quary) {
+    if (quary.isEmpty) {
+      filteredSuras = allSuras;
+    } else {
+      filteredSuras = allSuras.where((model) {
+        return model.nameAr.contains(quary)||model.nameEn.toLowerCase().contains(quary.toLowerCase());
+      }).toList();
+    }
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
+    List<int> displayMostRecent = CacheHelper.getList("items");
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -375,7 +416,11 @@ class QuranTab extends StatelessWidget {
           children: [
             SizedBox(height: 192),
             TextField(
+              controller: searchController,
               cursorColor: AppColors.primary,
+              onChanged: (value) {
+                filterSuras(value);
+              },
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.white,
@@ -403,34 +448,36 @@ class QuranTab extends StatelessWidget {
               ),
             ),
             SizedBox(height: 20),
-            Text(
-              "Most Recently",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+            if (displayMostRecent.isNotEmpty) ...[
+              Text(
+                "Most Recently",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            SizedBox(height: 10),
-            SizedBox(
-              height: 155,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemBuilder: (context, index) {
-                  return RecentlyItem(
-                    model: SuraModel(
-                      nameAr: arabicAuranSuras[index],
-                      nameEn: englishQuranSuras[index],
-                      versesCount: suraVersesCount[index],
-                      suraIndex: index + 1,
-                    ),
-                  );
-                },
-                separatorBuilder: (context, index) => SizedBox(width: 12),
-                itemCount: 10,
+              SizedBox(height: 10),
+              SizedBox(
+                height: 155,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) {
+                    return RecentlyItem(
+                      model: SuraModel(
+                        nameAr: arabicAuranSuras[displayMostRecent[index]],
+                        nameEn: englishQuranSuras[displayMostRecent[index]],
+                        versesCount: suraVersesCount[displayMostRecent[index]],
+                        suraIndex: displayMostRecent[index] + 1,
+                      ),
+                    );
+                  },
+                  separatorBuilder: (context, index) => SizedBox(width: 12),
+                  itemCount: displayMostRecent.length,
+                ),
               ),
-            ),
-            SizedBox(height: 10),
+              SizedBox(height: 10),
+            ],
             Text(
               "Suras List ",
               style: TextStyle(
@@ -450,29 +497,19 @@ class QuranTab extends StatelessWidget {
                     indent: 44,
                   ),
                 ),
-                itemCount: arabicAuranSuras.length,
+                itemCount: filteredSuras.length,
                 itemBuilder: (context, index) {
                   return InkWell(
-                    onTap: () {
+                    onTap: () async {
+                      await CacheHelper.saveList(index);
+                      setState(() {});
                       Navigator.pushNamed(
                         context,
                         SuraDetailsScreen.routeName,
-                        arguments: SuraModel(
-                          nameAr: arabicAuranSuras[index],
-                          nameEn: englishQuranSuras[index],
-                          versesCount: suraVersesCount[index],
-                          suraIndex: index + 1,
-                        ),
+                        arguments: filteredSuras[index],
                       );
                     },
-                    child: SuraItem(
-                      model: SuraModel(
-                        nameAr: arabicAuranSuras[index],
-                        nameEn: englishQuranSuras[index],
-                        versesCount: suraVersesCount[index],
-                        suraIndex: index + 1,
-                      ),
-                    ),
+                    child: SuraItem(model: filteredSuras[index]),
                   );
                 },
               ),

@@ -1,16 +1,27 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:islami_app/core/app_colors.dart';
 import 'package:islami_app/core/app_styles.dart';
 import 'package:islami_app/models/sura_model.dart';
 
-class SuraDetailsScreen extends StatelessWidget {
+class SuraDetailsScreen extends StatefulWidget {
   static const String routeName = 'suraDetailsScreen';
   const SuraDetailsScreen({super.key});
 
   @override
+  State<SuraDetailsScreen> createState() => _SuraDetailsScreenState();
+}
+
+class _SuraDetailsScreenState extends State<SuraDetailsScreen> {
+  List<String> verses = [];
+
+  @override
   Widget build(BuildContext context) {
     var model = ModalRoute.of(context)?.settings.arguments as SuraModel;
+   if(verses.isEmpty){
+     loadSuraFile(model.suraIndex);
+
+   }
     return Scaffold(
       backgroundColor: AppColors.black,
       appBar: AppBar(
@@ -37,8 +48,11 @@ class SuraDetailsScreen extends StatelessWidget {
                 SizedBox(height: 30),
                 Expanded(
                   child: ListView.builder(
-                    itemBuilder: (context, index) =>
-                        Center(child: Text("data", style: AppStyles.bodyStyle)),
+                    itemCount: verses.length,
+                    itemBuilder: (context, index) => Center(
+                      child: Text(verses[index],
+                          textAlign: TextAlign.center,style: AppStyles.bodyStyle),
+                    ),
                   ),
                 ),
                 SizedBox(height: 100),
@@ -48,5 +62,12 @@ class SuraDetailsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> loadSuraFile(int index) async {
+    String suraFile = await rootBundle.loadString("assets/files/quran_files/$index.txt");
+    List<String> suraLine = suraFile.split("\n");
+    verses = suraLine;
+    setState(() {});
   }
 }

@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_native_splash: ^2.4.7
   introduction_screen: ^4.0.0
+  shared_preferences: ^2.5.4
+  carousel_slider: ^5.1.1
 
 dev_dependencies:
   flutter_test:
@@ -62,7 +64,8 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/
-    - assets/files/
+    - assets/files/quran_files/
+    - assets/files/hadeth_files/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
